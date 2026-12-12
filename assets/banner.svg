@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" role="img" aria-labelledby="t d">
+  <title id="t">Restoria</title>
+  <desc id="d">The Restoria mark, an Android head built from Windows Phone panes, next to the word restoria.</desc>
+  <rect width="1280" height="360" rx="28" fill="#111111"/>
+
+  <!-- mark (same geometry as logo.svg, no tile) -->
+  <g transform="translate(205 180) scale(0.78) translate(-256 -215)">
+    <g stroke="#3DDC84" stroke-width="14" stroke-linecap="round" fill="none">
+      <path d="M190 118 L160 62"/>
+      <path d="M322 118 L352 62"/>
+    </g>
+    <path d="M116 236 A140 140 0 0 1 248 96.2 V236 Z" fill="#3DDC84"/>
+    <path d="M264 96.2 A140 140 0 0 1 396 236 H264 Z" fill="#3DDC84"/>
+    <rect x="116" y="252" width="132" height="124" rx="10" fill="#00A4EF"/>
+    <rect x="264" y="252" width="132" height="124" rx="10" fill="#00A4EF"/>
+    <circle cx="198" cy="170" r="17" fill="#FFFFFF"/>
+    <circle cx="314" cy="170" r="17" fill="#FFFFFF"/>
+  </g>
+
+  <!-- wordmark: "restoria", drawn as strokes so no font is needed -->
+  <g transform="translate(400 125) scale(1.85)" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <!-- r -->
+    <g transform="translate(0 0)"><path d="M0 0 V60 M0 28 C0 10 10 0 28 0"/></g>
+    <!-- e -->
+    <g transform="translate(50 0)"><path d="M0 30 H48 C48 10 38 0 24 0 C10 0 0 12 0 30 C0 48 10 60 24 60 C34 60 42 55 46 47"/></g>
+    <!-- s -->
+    <g transform="translate(118 0)"><path d="M44 12 C40 4 33 0 24 0 C12 0 4 7 4 15 C4 38 46 22 46 45 C46 54 37 60 24 60 C14 60 6 55 2 47"/></g>
+    <!-- t -->
+    <g transform="translate(184 0)"><path d="M16 -14 V44 C16 56 22 60 34 60 M2 0 H34"/></g>
+    <!-- o -->
+    <g transform="translate(238 0)"><ellipse cx="24" cy="30" rx="24" ry="30"/></g>
+    <!-- r -->
+    <g transform="translate(306 0)"><path d="M0 0 V60 M0 28 C0 10 10 0 28 0"/></g>
+    <!-- i -->
+    <g transform="translate(356 0)"><path d="M0 0 V60 M0 -18 V-17"/></g>
+    <!-- a -->
+    <g transform="translate(376 0)"><ellipse cx="24" cy="30" rx="22" ry="30"/><path d="M46 0 V60"/></g>
+  </g>
+</svg>

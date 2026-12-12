@@ -4,6 +4,7 @@
   "slug": "harness-fixture",
   "displayName": "Harness Fixture",
   "kind": "unknown",
+  "license": { "spdx": "MIT", "file": "LICENSE", "class": "permissive", "confirmed": false },
   "verdict": "port-xap",
   "reason": "Harness scaffold check. No application code is ported.",
   "portNow": ["shell screen"],

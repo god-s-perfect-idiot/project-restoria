@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="t d">
+  <title id="t">Restoria</title>
+  <desc id="d">An Android head whose dome is split into two green panes by the cross of a Windows Phone window; two blue panes form the body.</desc>
+  <rect width="512" height="512" rx="112" fill="#111111"/>
+  <g transform="translate(256 256) scale(1.12) translate(-256 -215)">
+    <!-- antennae (Android green) -->
+    <g stroke="#3DDC84" stroke-width="14" stroke-linecap="round" fill="none">
+      <path d="M190 118 L160 62"/>
+      <path d="M322 118 L352 62"/>
+    </g>
+    <!-- dome: two green panes -->
+    <path d="M116 236 A140 140 0 0 1 248 96.2 V236 Z" fill="#3DDC84"/>
+    <path d="M264 96.2 A140 140 0 0 1 396 236 H264 Z" fill="#3DDC84"/>
+    <!-- body: two Windows Phone blue panes -->
+    <rect x="116" y="252" width="132" height="124" rx="10" fill="#00A4EF"/>
+    <rect x="264" y="252" width="132" height="124" rx="10" fill="#00A4EF"/>
+    <!-- eyes -->
+    <circle cx="198" cy="170" r="17" fill="#FFFFFF"/>
+    <circle cx="314" cy="170" r="17" fill="#FFFFFF"/>
+  </g>
+</svg>

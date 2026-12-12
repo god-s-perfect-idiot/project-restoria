@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory = $true)]
     [string]$ReconPath,
-    [string]$OutDir
+    [string]$OutDir,
+    [switch]$Fixture
 )
 
 $ErrorActionPreference = "Stop"
@@ -15,6 +16,13 @@ if ($recon.verdict -ne "port-xap") {
     [Console]::Error.WriteLine("New-Conversion only scaffolds verdict port-xap. This recon is $($recon.verdict).")
     exit 1
 }
+
+# -Fixture is for the harness only: its recon has no source clone to read a license from.
+if (-not $Fixture) {
+    & (Join-Path $PSScriptRoot "Test-License.ps1") -ReconPath $ReconPath
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+$licenseLine = "$($recon.license.spdx) $($recon.license.class)"
 
 function As-Array($Value) {
     if ($null -eq $Value) {
@@ -96,6 +104,10 @@ foreach ($file in $files) {
 
 Copy-Item (Join-Path $PSScriptRoot "Build-Xap.ps1") (Join-Path $OutDir "build.ps1")
 Copy-Item (Resolve-Path $ReconPath) (Join-Path $OutDir "recon.json")
+if (-not $Fixture) {
+    # The conversion is a modified copy of the source, so it carries the upstream license text.
+    Copy-Item (Join-Path $root "sources\$slug\$($recon.license.file)") (Join-Path $OutDir "LICENSE")
+}
 
 $portNow = As-Array $recon.portNow
 $notNow = As-Array $recon.notNow
@@ -116,6 +128,7 @@ Source: $($recon.source)
 Commit: $($recon.commit)
 Package: pending
 Target: silverlight-xap
+License: $licenseLine
 Device: unverified
 
 ## Verdict
@@ -140,12 +153,19 @@ $($checks -join "`n")
 "@
 [System.IO.File]::WriteAllText((Join-Path $OutDir "COVERAGE.md"), $coverage.Trim() + "`r`n")
 
+$licenseNote = "Keep the copyright notice and LICENSE with every copy."
+if ($recon.license.class -eq "copyleft") {
+    $licenseNote = "This is a modified copy, so it stays under $($recon.license.spdx): publish the source with every XAP you share."
+}
+
 $readme = @"
 # $($recon.displayName)
 
 Windows Phone 8.1 Silverlight XAP. Runs on Windows 10 Mobile and Windows Phone 8.1.
 
 Source: $($recon.source) @ $($recon.commit)
+
+License: $($recon.license.spdx), as the upstream project. See LICENSE. $licenseNote
 
 Build with build.ps1 in this folder. The package is written to dist. What was converted is recorded in COVERAGE.md.
 "@

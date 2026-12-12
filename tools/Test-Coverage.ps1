@@ -24,6 +24,8 @@ $commit = Field "Commit"
 $package = Field "Package"
 $target = Field "Target"
 $device = Field "Device"
+$license = Field "License"
+if ($license -notmatch '^\S+ (permissive|copyleft|blocked|unreviewed)$') { Fail "License must be '<spdx> <permissive|copyleft|blocked|unreviewed>'" }
 if (-not $source) { Fail "missing Source" }
 if ($commit -notmatch '^[0-9a-f]{7,40}$') { Fail "Commit must be 7-40 hex characters" }
 if ($package -notmatch '^(none|pending|.+\.xap)$') { Fail "Package must be none, pending, or a .xap path" }
@@ -57,6 +59,7 @@ if ($verdict -notin @("port-xap", "blocked-uwp", "blocked-phase", "not-a-fit")) 
 if ($verdict -eq "port-xap") {
     if ($package -eq "none") { Fail "port-xap cannot use Package: none" }
     if ($target -ne "silverlight-xap") { Fail "port-xap Target must be silverlight-xap" }
+    if ($license -match ' (blocked|unreviewed)$') { Fail "port-xap cannot use a $($Matches[1]) license" }
 }
 else {
     if ($package -ne "none") { Fail "$verdict requires Package: none" }

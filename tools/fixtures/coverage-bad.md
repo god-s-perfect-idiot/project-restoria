@@ -4,6 +4,7 @@ Source: https://example.com/fixture.git
 Commit: 0123456789abcdef
 Package: pending
 Target: silverlight-xap
+License: MIT permissive
 Device: unverified
 
 ## Verdict

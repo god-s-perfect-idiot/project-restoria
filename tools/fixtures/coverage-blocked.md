@@ -4,6 +4,7 @@ Source: https://example.com/game.git
 Commit: 0123456789abcdef
 Package: none
 Target: none
+License: GPL-3.0 copyleft
 Device: unverified
 
 ## Verdict

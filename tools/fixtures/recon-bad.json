@@ -4,6 +4,7 @@
   "slug": "native-game",
   "displayName": "Native Game",
   "kind": "kotlin",
+  "license": { "spdx": "MIT", "file": "LICENSE", "class": "permissive", "confirmed": false },
   "verdict": "port-xap",
   "reason": "Invalid on purpose: port-xap with an empty portNow list.",
   "portNow": [],

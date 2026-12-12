@@ -63,6 +63,26 @@ foreach ($item in @($portNow + $notNow + $inspected)) {
     if ($text -match '[|\r\n]') { Fail "list entries cannot contain pipes or newlines" }
 }
 
+Import-Module (Join-Path $PSScriptRoot "License.psm1") -Force
+$license = Prop $recon "license"
+if ($null -eq $license) { Fail "recon needs a license block: spdx, file, class, confirmed" }
+$spdx = [string](Prop $license "spdx")
+$licenseFile = [string](Prop $license "file")
+$licenseClass = [string](Prop $license "class")
+$confirmed = Prop $license "confirmed"
+if ($spdx -notmatch '^[A-Za-z0-9][A-Za-z0-9.+-]{0,39}$') { Fail "license.spdx must be an SPDX id, or NONE when the repo has no license" }
+if ($licenseClass -ne (Get-LicenseClass $spdx)) { Fail "license.class for $spdx must be $(Get-LicenseClass $spdx), not '$licenseClass'" }
+if ($spdx -ne "NONE" -and $licenseFile -notmatch '^[^|\r\n]{1,120}$') { Fail "license.file must name the license file in the source repo" }
+if ($null -ne $confirmed -and $confirmed -isnot [bool]) { Fail "license.confirmed must be true or false" }
+if ($verdict -ne "not-a-fit") {
+    if ($licenseClass -in @("blocked", "unreviewed")) {
+        Fail "license $spdx is $licenseClass. Restoria may not convert this repo: verdict must be not-a-fit"
+    }
+    if ($licenseClass -eq "copyleft" -and $confirmed -ne $true) {
+        Fail "license $spdx is copyleft. A person must accept publishing the conversion with source under it (license.confirmed true)"
+    }
+}
+
 switch ($verdict) {
     "port-xap" {
         if ($target -ne "silverlight-xap") { Fail "port-xap target must be silverlight-xap" }

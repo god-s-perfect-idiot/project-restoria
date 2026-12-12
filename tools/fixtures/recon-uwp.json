@@ -4,6 +4,7 @@
   "slug": "cap-app",
   "displayName": "Cap App",
   "kind": "capacitor",
+  "license": { "spdx": "MIT", "file": "LICENSE", "class": "permissive", "confirmed": false },
   "verdict": "blocked-uwp",
   "reason": "Needs the EdgeHTML WebView. The Windows 10 SDK is the gate for that package.",
   "portNow": [],

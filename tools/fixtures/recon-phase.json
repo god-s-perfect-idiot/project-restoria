@@ -4,6 +4,7 @@
   "slug": "cap-es5",
   "displayName": "Cap Es5",
   "kind": "capacitor",
+  "license": { "spdx": "MIT", "file": "LICENSE", "class": "permissive", "confirmed": false },
   "verdict": "blocked-phase",
   "reason": "The bundle can wait for the local web host. Phase 3 owns that work.",
   "portNow": [],
