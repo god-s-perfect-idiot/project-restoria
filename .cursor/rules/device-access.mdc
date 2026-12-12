@@ -1,0 +1,27 @@
+---
+description: How to find, inspect, and deploy to the phone. Use wdb, not ad-hoc probing.
+alwaysApply: true
+---
+
+# Device access: use `wdb`
+
+`tools/wdb.ps1` is the adb for this repo. Before you install, launch, or ask the user about the phone, ask `wdb`.
+
+```powershell
+.\tools\wdb.ps1 devices              # serial, state, model. state must be `device`
+.\tools\wdb.ps1 get-state            # exit 0 only when ready; exit 3 otherwise, with the fix on stderr
+.\tools\wdb.ps1 info                 # OS build, battery, RAM, storage, Wi-Fi (-Full adds app counts)
+.\tools\wdb.ps1 doctor               # host + phone checks, each with a fix
+.\tools\wdb.ps1 install <xap> -Wait  # deliver a XAP, then poll until the phone lists it
+.\tools\wdb.ps1 packages             # installed user apps; XAP apps carry `xap`
+.\tools\wdb.ps1 launch|stop|uninstall <name|productId>
+```
+
+- Add `-Json` for machine output. Exit codes: 0 ok, 1 failed, 2 usage, 3 no ready device.
+- A non-`device` state carries a `hint`. Relay it to the user instead of retrying.
+- Never call `AppDeployCmd`, `WinAppDeployCmd`, or Device Portal URLs yourself. `wdb` wraps them and knows their failure modes.
+- `tools\Deploy-Xap.ps1` is a wrapper over `wdb install`. Use either.
+- Install of a XAP is `usb` (AppDeployCmd) or `mtp` (copy to Documents, then the user installs with PacMan). `usb` needs the phone's Wi-Fi off (airplane mode); `wdb doctor` reports this as `usb-install`.
+- Only a person's report moves a coverage row to `works`. `wdb` seeing the package, or `launch` succeeding, is `partial` evidence: write `wdb: <what you saw>`.
+- From a script, `Import-Module .\tools\Wdb.psm1` and use `Get-WdbDevice`, `Get-WdbDeviceInfo`, `Install-WdbXap`.
+- After changing `tools/Wdb.psm1` or `tools/wdb.ps1`, run `tools\Test-Wdb.ps1` (offline) and, with a phone attached, `tools\Test-Wdb.ps1 -Live`.

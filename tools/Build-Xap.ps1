@@ -10,6 +10,7 @@ $ErrorActionPreference = "Stop"
 
 function Save-Mark {
     param([string]$Path, [int]$Width, [int]$Height)
+    if (Test-Path $Path) { return }
     $dir = Split-Path $Path
     if (!(Test-Path $dir)) {
         New-Item -ItemType Directory -Force -Path $dir | Out-Null
@@ -67,5 +68,38 @@ $dist = Join-Path $projectDir "dist"
 New-Item -ItemType Directory -Force -Path $dist | Out-Null
 $out = Join-Path $dist $built[0].Name
 Copy-Item $built[0].FullName $out -Force
+
+# MSBuild 14 writes an 8.1-schema manifest and no AppxManifest.xml, and AppDeployCmd
+# rejects that ("package does not contain the expected manifest file"). The classic
+# 8.0 schema installs through AppDeployCmd and still runs on WP 8.1 and Windows 10 Mobile.
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$zip = [System.IO.Compression.ZipFile]::Open($out, [System.IO.Compression.ZipArchiveMode]::Update)
+try {
+    $entry = $zip.GetEntry("WMAppManifest.xml")
+    if ($null -eq $entry) {
+        [Console]::Error.WriteLine("XAP has no WMAppManifest.xml: $out")
+        exit 1
+    }
+    $reader = New-Object System.IO.StreamReader($entry.Open())
+    $manifest = $reader.ReadToEnd()
+    $reader.Dispose()
+    $manifest = $manifest.Replace("schemas.microsoft.com/windowsphone/2014/deployment", "schemas.microsoft.com/windowsphone/2012/deployment")
+    $manifest = $manifest.Replace('AppPlatformVersion="8.1"', 'AppPlatformVersion="8.0"')
+    $manifest = [regex]::Replace($manifest, '\s+(SDOptOut|BackUpOptOut)="[^"]*"', '')
+    $entry.Delete()
+    $fresh = $zip.CreateEntry("WMAppManifest.xml")
+    $writer = New-Object System.IO.StreamWriter($fresh.Open(), (New-Object System.Text.UTF8Encoding($false)))
+    $writer.Write($manifest)
+    $writer.Dispose()
+    foreach ($name in @("AppxManifest.xml", "AppxBlockMap.xml", "AppxSignature.p7x", "[Content_Types].xml", "MDILProjectFiles.xml")) {
+        $stale = $zip.GetEntry($name)
+        if ($null -ne $stale) { $stale.Delete() }
+    }
+}
+finally {
+    $zip.Dispose()
+}
+
 Write-Output "xap=$out"
 exit 0

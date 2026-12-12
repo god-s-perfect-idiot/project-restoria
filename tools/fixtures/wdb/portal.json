@@ -1,0 +1,15 @@
+{
+  "os": { "ComputerName": "mc-test", "Language": "en-US", "OsEdition": "MobileCoreProd", "OsEditionId": 104, "OsVersion": "15254.603.armfre.feature2_rs3svc.200106-1633" },
+  "family": { "DeviceType": "Windows.Mobile" },
+  "battery": { "AcOnline": 1, "BatteryPresent": 1, "Charging": 1, "MaximumCapacity": 10000, "RemainingCapacity": 2500 },
+  "perf": { "TotalInstalledInKb": 3145728, "CpuLoad": 5, "GPUData": { "AvailableAdapters": [ { "Description": "Qualcomm Adreno 430" } ] } },
+  "net": { "Adapters": [
+    { "Description": "Loopback", "Type": "Software Loopback", "HardwareAddress": "", "IpAddresses": [ { "IpAddress": "127.0.0.1", "Mask": "255.0.0.0" } ] },
+    { "Description": "Qualcomm Atheros AR6320 Wireless Network Adapter", "Type": "IEEE 802.11", "HardwareAddress": "00-00-5e-00-53-01", "IpAddresses": [ { "IpAddress": "192.0.2.8", "Mask": "255.255.255.0" } ] }
+  ] },
+  "packages": { "InstalledPackages": [
+    { "CanUninstall": false, "IsXAP": true, "Name": "Flight mode", "PackageFamilyName": "5b04b775-356b-4aa0-aaf8-6491ffea5621", "PackageFullName": "5b04b775-356b-4aa0-aaf8-6491ffea5621_1.0.0.0_neutral__f73kmnfsk0aj2", "PackageRelativeId": "5b04b775-356b-4aa0-aaf8-6491ffea5621_f73kmnfsk0aj2!WP", "Publisher": "CN=5b04b775-356b-4aa0-aaf8-6491ffea5621", "Version": { "Build": 0, "Major": 1, "Minor": 0, "Revision": 0 } },
+    { "CanUninstall": true, "IsXAP": true, "Name": "Restoria Shell", "PackageFamilyName": "aaaaaaaa-1111-2222-3333-444444444444", "PackageFullName": "aaaaaaaa-1111-2222-3333-444444444444_1.2.3.4_neutral__f73kmnfsk0aj2", "PackageRelativeId": "aaaaaaaa-1111-2222-3333-444444444444_f73kmnfsk0aj2!WP", "Publisher": "CN=dev", "Version": { "Build": 3, "Major": 1, "Minor": 2, "Revision": 4 } },
+    { "CanUninstall": true, "IsXAP": false, "Name": "Lumia Creative Studio", "PackageFamilyName": "NokiaCorporation.LumiaCreativeStudio_6d0q6r3z979nw", "PackageFullName": "NokiaCorporation.LumiaCreativeStudio_6.6.0.30_arm__6d0q6r3z979nw", "PackageRelativeId": "App", "Publisher": "CN=Nokia", "Version": { "Build": 0, "Major": 6, "Minor": 6, "Revision": 30 } }
+  ] }
+}

@@ -1,0 +1,9 @@
+Windows App Deployment Tool
+Version 10.0.0.0
+Copyright (c) Microsoft Corporation. All rights reserved.
+
+Discovering devices...
+IP Address	GUID					Model/Name
+127.0.0.1	00000015-bc7a-01a4-0000-000000000000	Lumia 950 (RM-1104)
+192.0.2.20	0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0	Lumia 640 XL
+Done.

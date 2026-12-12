@@ -11,4 +11,4 @@ conversions/*
 sources/*
 !sources/README.md
 
-shell/**/Assets/*.png
+shell/**/Assets/**/*.png

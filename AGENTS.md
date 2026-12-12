@@ -21,10 +21,15 @@ A behavior is `works` only after a person confirms it on a phone. Build success 
 .\tools\Test-Harness.ps1
 .\tools\Test-Toolchain.ps1
 .\tools\Build-Xap.ps1
-.\tools\Deploy-Xap.ps1 -Xap shell\Restoria.Shell\dist\Restoria.Shell_Release_ARM.xap
+.\tools\wdb.ps1 devices
+.\tools\wdb.ps1 install shell\Restoria.Shell\dist\Restoria.Shell_Release_ARM.xap -Wait
 ```
 
 `Test-Harness.ps1` must pass before a harness change is finished. A conversion is finished when its XAP exists and `Test-Coverage.ps1` passes.
+
+## Phone access
+
+`tools/wdb.ps1` (Windows Debug Bridge) is the adb for this repo. It reports whether a phone is attached and ready (`devices`, `get-state`), what it is (`info`), what is installed (`packages`), and delivers and launches apps (`install`, `launch`, `stop`, `uninstall`). `doctor` explains what to fix. Use it instead of calling `AppDeployCmd`, `WinAppDeployCmd`, or Device Portal directly. The rule is `.cursor/rules/device-access.mdc`; `tools/Deploy-Xap.ps1` wraps `wdb install`.
 
 ## Where code goes
 
@@ -36,5 +41,6 @@ A behavior is `works` only after a person confirms it on a phone. Build success 
 | `conversions/<slug>/` | Standalone app the user can put on GitHub |
 | `.cursor/skills/convert-app/` | The conversion skill |
 | `.cursor/skills/device-check/` | The phone-result skill |
+| `tools/wdb.ps1`, `tools/Wdb.psm1` | Device detection and deploy (adb-style CLI and module) |
 
 Converted apps are copied so they build without this repo. Do not add a project reference from a conversion back to `bridge/`.

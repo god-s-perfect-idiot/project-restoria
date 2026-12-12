@@ -69,4 +69,4 @@ Set `Package:` to the XAP path. Mark built behaviors `partial` with `build:` evi
 ..\..\tools\Test-Coverage.ps1 -Path COVERAGE.md
 ```
 
-Tell the user to run `tools\Deploy-Xap.ps1 -Xap <xap>` and report back. Stop. Device results go through the `device-check` skill.
+Run `tools\wdb.ps1 get-state`. If a phone is ready, run `tools\wdb.ps1 install <xap> -Wait`; otherwise relay the `hint` from `tools\wdb.ps1 devices`. Tell the user what `wdb` did and ask them to report what the app does. Stop. Device results go through the `device-check` skill.

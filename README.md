@@ -39,7 +39,7 @@ Converted apps carry their own copy so they build without this repo. They must n
 ## Requirements
 
 - Windows with the Windows Phone 8.1 SDK and MSBuild 14 (32-bit).
-- For sideloading: a Lumia 950 or WP 8.1 phone connected over USB, screen unlocked, developer mode on.
+- For sideloading: a Lumia 950 or WP 8.1 phone connected over USB, screen unlocked, developer mode on. On the Lumia 950 also turn airplane mode on, or the USB install times out (verified on the shell fixture).
 
 Check your setup:
 
@@ -62,10 +62,11 @@ Validate the harness and build the fixture:
 .\tools\Build-Xap.ps1
 ```
 
-Sideload to the phone:
+Check the phone, then sideload:
 
 ```powershell
-.\tools\Deploy-Xap.ps1 -Xap conversions\<slug>\dist\<Name>_Release_ARM.xap
+.\tools\wdb.ps1 devices
+.\tools\wdb.ps1 install conversions\<slug>\dist\<Name>_Release_ARM.xap -Wait
 ```
 
 Then say what happened on the phone. The coverage file is updated from that report.
@@ -80,7 +81,30 @@ Then say what happened on the phone. The coverage file is updated from that repo
 | `Test-Coverage.ps1` | Validates a `COVERAGE.md` |
 | `New-Conversion.ps1` | Scaffolds `conversions/<slug>/` |
 | `Build-Xap.ps1` | Builds a XAP |
-| `Deploy-Xap.ps1` | Installs a XAP on a connected phone |
+| `wdb.ps1` | Windows Debug Bridge, the adb for this repo: `devices`, `get-state`, `info`, `wait-for-device`, `packages`, `install`, `launch`, `stop`, `uninstall`, `doctor`. `-Json` for scripts |
+| `Deploy-Xap.ps1` | Wrapper over `wdb install`. Tries AppDeployCmd over USB (needs the phone's Wi-Fi off), else copies the XAP to the phone's Documents folder; install it there with CMD Injector PacMan |
+| `Test-Wdb.ps1` | Tests `wdb` offline against fixtures; `-Live` also checks the attached phone |
+
+## wdb
+
+`wdb` detects the phone and reads its state before you deploy. It combines USB identity (PnP), the Windows 10 SDK's IP over USB list, Device Portal over USB (`127.0.0.1:10080`, no login), and MTP.
+
+```text
+> .\tools\wdb.ps1 devices
+List of devices attached
+51000000A7CB4A100000000000000000   device       usb      Lumia 950 (RM-1104)
+
+> .\tools\wdb.ps1 info
+model:       Lumia 950 (RM-1104)
+state:       device (usb, http://127.0.0.1:10080)
+os:          Windows 10 Mobile 1709 build 15254.603 arm (Windows.Mobile, MobileCoreProd)
+battery:     27% charging=True
+storage:     Phone 14.2 GB free of 29.1 GB
+```
+
+States: `device` (ready), `usb-only` (file transfer only; turn on Developer mode), `no-portal` (turn on Device Portal), `unauthorized`, `offline`. Each non-ready state prints a fix. Select a phone with `-Serial` or `WDB_SERIAL` when more than one is attached.
+
+Limits: Device Portal installs `.appx` only, so a XAP goes by AppDeployCmd over USB or an MTP copy plus PacMan. AppDeployCmd needs the phone's Wi-Fi off; `wdb doctor` reports this as `usb-install`.
 
 ## Windows 10 UWP
 

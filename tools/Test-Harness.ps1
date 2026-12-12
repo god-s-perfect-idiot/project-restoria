@@ -7,14 +7,14 @@ function Fail([string]$Message) {
     exit 1
 }
 
-function Run-Ok([string]$File, [string[]]$ToolArgs) {
-    & $File @ToolArgs
-    if ($LASTEXITCODE -ne 0) { Fail "$File $($ToolArgs -join ' ') failed ($LASTEXITCODE)" }
+function Run-Ok([string]$File, [hashtable]$Named) {
+    & $File @Named
+    if ($LASTEXITCODE -ne 0) { Fail "$File failed ($LASTEXITCODE)" }
 }
 
-function Run-Fail([string]$File, [string[]]$ToolArgs) {
-    & $File @ToolArgs 2>$null
-    if ($LASTEXITCODE -eq 0) { Fail "$File $($ToolArgs -join ' ') should have failed" }
+function Run-Fail([string]$File, [hashtable]$Named) {
+    & $File @Named 2>$null
+    if ($LASTEXITCODE -eq 0) { Fail "$File should have failed" }
 }
 
 function Assert-Xap([string]$Path, [string]$Dll) {
@@ -26,6 +26,17 @@ function Assert-Xap([string]$Path, [string]$Dll) {
             $hit = @($names | Where-Object { $_ -eq $need -or $_.EndsWith("/$need") })
             if ($hit.Count -eq 0) { Fail "XAP missing ${need}: $Path" }
         }
+        foreach ($banned in @("AppxManifest.xml", "MDILProjectFiles.xml")) {
+            if ($names -contains $banned) { Fail "XAP must not contain ${banned}: $Path" }
+        }
+        $entry = $zip.GetEntry("WMAppManifest.xml")
+        $reader = New-Object System.IO.StreamReader($entry.Open())
+        $manifest = $reader.ReadToEnd()
+        $reader.Dispose()
+        if ($manifest -notmatch 'windowsphone/2012/deployment' -or $manifest -notmatch 'AppPlatformVersion="8\.0"') {
+            Fail "XAP manifest is not the 8.0 schema AppDeployCmd accepts: $Path"
+        }
+        if ($manifest -match 'SDOptOut|BackUpOptOut') { Fail "XAP manifest has 8.1-only attributes: $Path" }
     }
     finally {
         $zip.Dispose()
@@ -46,7 +57,11 @@ $required = @(
     ".cursor\skills\device-check\SKILL.md",
     ".cursor\rules\recon-first.mdc",
     ".cursor\rules\build-loop.mdc",
-    ".cursor\rules\coverage.mdc"
+    ".cursor\rules\coverage.mdc",
+    ".cursor\rules\device-access.mdc",
+    "tools\Wdb.psm1",
+    "tools\wdb.ps1",
+    "tools\Test-Wdb.ps1"
 )
 foreach ($rel in $required) {
     if (!(Test-Path (Join-Path $root $rel))) { Fail "missing $rel" }
@@ -59,14 +74,17 @@ $skill = Get-Content (Join-Path $root ".cursor\skills\convert-app\SKILL.md") -Ra
 if ($skill -notmatch 'name:\s*convert-app') { Fail "convert-app skill name missing" }
 
 $fx = Join-Path $PSScriptRoot "fixtures"
-Run-Ok (Join-Path $PSScriptRoot "Test-Recon.ps1") @("-Path", (Join-Path $fx "recon-ok.json"))
-Run-Ok (Join-Path $PSScriptRoot "Test-Recon.ps1") @("-Path", (Join-Path $fx "recon-uwp.json"))
-Run-Ok (Join-Path $PSScriptRoot "Test-Recon.ps1") @("-Path", (Join-Path $fx "recon-phase.json"))
-Run-Fail (Join-Path $PSScriptRoot "Test-Recon.ps1") @("-Path", (Join-Path $fx "recon-bad.json"))
+Run-Ok (Join-Path $PSScriptRoot "Test-Recon.ps1") @{ Path = (Join-Path $fx "recon-ok.json") }
+Run-Ok (Join-Path $PSScriptRoot "Test-Recon.ps1") @{ Path = (Join-Path $fx "recon-uwp.json") }
+Run-Ok (Join-Path $PSScriptRoot "Test-Recon.ps1") @{ Path = (Join-Path $fx "recon-phase.json") }
+Run-Fail (Join-Path $PSScriptRoot "Test-Recon.ps1") @{ Path = (Join-Path $fx "recon-bad.json") }
 
-Run-Ok (Join-Path $PSScriptRoot "Test-Coverage.ps1") @("-Path", (Join-Path $fx "coverage-ok.md"))
-Run-Ok (Join-Path $PSScriptRoot "Test-Coverage.ps1") @("-Path", (Join-Path $fx "coverage-blocked.md"))
-Run-Fail (Join-Path $PSScriptRoot "Test-Coverage.ps1") @("-Path", (Join-Path $fx "coverage-bad.md"))
+Run-Ok (Join-Path $PSScriptRoot "Test-Coverage.ps1") @{ Path = (Join-Path $fx "coverage-ok.md") }
+Run-Ok (Join-Path $PSScriptRoot "Test-Coverage.ps1") @{ Path = (Join-Path $fx "coverage-blocked.md") }
+Run-Fail (Join-Path $PSScriptRoot "Test-Coverage.ps1") @{ Path = (Join-Path $fx "coverage-bad.md") }
+
+# Device layer, offline (fixtures). Live phone checks: tools\Test-Wdb.ps1 -Live
+Run-Ok (Join-Path $PSScriptRoot "Test-Wdb.ps1") @{}
 
 & (Join-Path $PSScriptRoot "Build-Xap.ps1")
 if ($LASTEXITCODE -ne 0) { Fail "shell build failed" }
