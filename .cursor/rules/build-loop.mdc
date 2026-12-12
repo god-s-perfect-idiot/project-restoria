@@ -1,0 +1,14 @@
+---
+description: Build, package, and checks to run before ending a change
+globs: **/*.cs,**/*.xaml,**/*.csproj,**/*.ps1,**/*.xml
+alwaysApply: false
+---
+
+# Build loop
+
+- Build only through `tools/Build-Xap.ps1` or a conversion's `build.ps1`. Both call 32-bit MSBuild 14 and target `Release|ARM`.
+- After a harness or bridge change run `tools/Test-Harness.ps1`. It must print `harness-ok`.
+- Run builds in the foreground and read the exit code. Do not wrap a build in a retry loop.
+- Silverlight 8.1 `WebClient` and `IsolatedStorageSettings` only. No `HttpClient`, no `Windows.Web.Http`, no `FileOpenPicker`.
+- Do not add a `bridge/` project reference to a conversion. `tools/New-Conversion.ps1` copies the sources.
+- Never write `AppxManifest.xml` into a Silverlight XAP.

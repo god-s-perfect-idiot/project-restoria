@@ -1,0 +1,19 @@
+---
+description: Read the source and the bridge before writing any new code
+alwaysApply: true
+---
+
+# Recon first
+
+Before adding a feature or fixing a bug:
+
+1. Search the target app and `bridge/silverlight/` for the behavior. Use what exists.
+2. Read the one file that will change, and its nearest caller.
+3. Write the smallest change that makes the named behavior work.
+
+```text
+BAD : new Retry/Cache/Result<T> layer around Http.GetStringAsync "just in case"
+GOOD: call Http.GetStringAsync and show the error text when the Task faults
+```
+
+If the bridge lacks a call, stop and add a coverage row. Do not add the call unless the roadmap phase is 6.

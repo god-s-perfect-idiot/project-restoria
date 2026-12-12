@@ -1,0 +1,14 @@
+Bin/
+obj/
+dist/
+*.xap
+*.appx
+device.local.json
+
+conversions/*
+!conversions/README.md
+
+sources/*
+!sources/README.md
+
+shell/**/Assets/*.png

@@ -1,0 +1,14 @@
+{
+  "source": "https://example.com/cap.git",
+  "commit": "abcdef0",
+  "slug": "cap-es5",
+  "displayName": "Cap Es5",
+  "kind": "capacitor",
+  "verdict": "blocked-phase",
+  "reason": "The bundle can wait for the local web host. Phase 3 owns that work.",
+  "portNow": [],
+  "notNow": ["web bundle"],
+  "target": "phase-3",
+  "phase": 3,
+  "inspected": ["www/index.html"]
+}

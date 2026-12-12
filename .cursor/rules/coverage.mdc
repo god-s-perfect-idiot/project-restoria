@@ -1,0 +1,19 @@
+---
+description: How to write and change COVERAGE.md
+globs: **/COVERAGE.md
+alwaysApply: false
+---
+
+# Coverage
+
+Statuses: `works`, `partial`, `unsupported`, `untested`.
+
+- `works` needs `device:` evidence and `Device: verified ...`. Only the user's phone report gives that.
+- `partial` evidence starts with `build:` or `device:`. A passing build is `partial`.
+- A non-`port-xap` verdict has `Package: none` and no `works` or `partial` rows.
+- Run `tools/Test-Coverage.ps1 -Path <file>` after every edit.
+
+```text
+| login | partial | build: dist/App_Release_ARM.xap |
+| login | works | device: Lumia 950, 2026-12-12, user report |
+```

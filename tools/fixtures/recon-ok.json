@@ -1,0 +1,13 @@
+{
+  "source": "https://example.com/fixture.git",
+  "commit": "0123456789abcdef",
+  "slug": "harness-fixture",
+  "displayName": "Harness Fixture",
+  "kind": "unknown",
+  "verdict": "port-xap",
+  "reason": "Harness scaffold check. No application code is ported.",
+  "portNow": ["shell screen"],
+  "notNow": ["network"],
+  "target": "silverlight-xap",
+  "inspected": ["README.md"]
+}

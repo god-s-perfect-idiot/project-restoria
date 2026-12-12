@@ -1,0 +1,13 @@
+{
+  "source": "https://example.com/game.git",
+  "commit": "0123456789abcdef",
+  "slug": "native-game",
+  "displayName": "Native Game",
+  "kind": "kotlin",
+  "verdict": "port-xap",
+  "reason": "Invalid on purpose: port-xap with an empty portNow list.",
+  "portNow": [],
+  "notNow": ["opengl"],
+  "target": "silverlight-xap",
+  "inspected": ["app/src/Main.kt"]
+}

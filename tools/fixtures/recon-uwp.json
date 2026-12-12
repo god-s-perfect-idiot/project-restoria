@@ -1,0 +1,13 @@
+{
+  "source": "https://example.com/cap.git",
+  "commit": "abcdef0123",
+  "slug": "cap-app",
+  "displayName": "Cap App",
+  "kind": "capacitor",
+  "verdict": "blocked-uwp",
+  "reason": "Needs the EdgeHTML WebView. The Windows 10 SDK is the gate for that package.",
+  "portNow": [],
+  "notNow": ["web bundle"],
+  "target": "uwp",
+  "inspected": ["capacitor.config.ts"]
+}

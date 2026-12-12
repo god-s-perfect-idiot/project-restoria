@@ -1,0 +1,23 @@
+<phone:PhoneApplicationPage
+    x:Class="Restoria.Shell.MainPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:phone="clr-namespace:Microsoft.Phone.Controls;assembly=Microsoft.Phone"
+    xmlns:shell="clr-namespace:Microsoft.Phone.Shell;assembly=Microsoft.Phone"
+    SupportedOrientations="Portrait"
+    Orientation="Portrait"
+    shell:SystemTray.IsVisible="True"
+    shell:SystemTray.BackgroundColor="Black"
+    shell:SystemTray.ForegroundColor="White"
+    FontFamily="Segoe WP"
+    Foreground="White"
+    Background="Black">
+
+    <Grid>
+        <StackPanel Margin="24,12,24,0">
+            <TextBlock Text="RESTORIA" FontSize="18" Foreground="#FF9A9A9A"/>
+            <TextBlock Text="restoria" FontFamily="Segoe WP Light" FontSize="64" Margin="0,-6,0,18"/>
+            <TextBlock x:Name="StatusText" FontSize="22"/>
+        </StackPanel>
+    </Grid>
+</phone:PhoneApplicationPage>
