@@ -1,0 +1,14 @@
+{
+  "source": "https://example.com/lic.git",
+  "commit": "0123456789abcdef",
+  "slug": "lic-fixture",
+  "displayName": "Lic Fixture",
+  "kind": "unknown",
+  "license": { "spdx": "GPL-3.0", "file": "LICENSE", "class": "copyleft", "confirmed": false },
+  "verdict": "port-xap",
+  "reason": "License policy fixture. Verdict follows from the license class alone.",
+  "portNow": ["shell screen"],
+  "notNow": [],
+  "target": "silverlight-xap",
+  "inspected": ["LICENSE"]
+}

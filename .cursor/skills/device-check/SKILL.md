@@ -9,11 +9,11 @@ Only the user's report moves a row to `works`.
 
 ## Update coverage
 
-1. Open `conversions/<slug>/COVERAGE.md`.
+1. Open `..\restoria-conversions\<slug>\COVERAGE.md` (conversions live outside this repo).
 2. For each behavior the user confirmed, set `works` with `device: <model>, <date>, user report`. Tick its Device check box.
 3. For each behavior that failed, set `partial` with `device: <symptom>` or `unsupported` with the reason.
 4. Set `Device: verified <model>, <date>` when at least one box is ticked.
-5. Run `tools\Test-Coverage.ps1 -Path conversions\<slug>\COVERAGE.md`.
+5. Run `tools\Test-Coverage.ps1 -Path ..\restoria-conversions\<slug>\COVERAGE.md`.
 
 ## Look before you ask
 

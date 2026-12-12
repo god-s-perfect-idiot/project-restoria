@@ -14,7 +14,7 @@ Exit: `tools/Test-Harness.ps1` exits 0.
 
 Convert one git repo whose recon verdict is `port-xap`, using only `Http` and `LocalStore`.
 
-Exit: `conversions/<slug>/COVERAGE.md` has `Device: verified` and `tools/Test-Coverage.ps1` passes for that file.
+Exit: `<conversions root>/<slug>/COVERAGE.md` (outside this repo, default `..\restoria-conversions`) has `Device: verified` and `tools/Test-Coverage.ps1` passes for that file.
 
 ## 2 — HTTPS on the Lumia 950
 

@@ -34,7 +34,7 @@
 
 Restoria is a toolchain and a set of agent rules. You point an agent at an open-source app's git repository. It reads the source, records what it finds, and **reimplements the screens it can** as a native Windows Phone app that calls a small bridge library.
 
-Each result is a standalone folder under `conversions/<slug>/` that you can put on GitHub by itself. It has its own copy of the bridge, a `build.ps1`, and a `COVERAGE.md` that says what was converted, what was only built, and what was left out.
+Each result is a standalone folder, **outside this repo** (default `..\restoria-conversions\<slug>\`, its own git repository), that you can put on GitHub by itself. It has its own copy of the bridge, a `build.ps1`, and a `COVERAGE.md` that says what was converted, what was only built, and what was left out.
 
 What Restoria is **not**:
 
@@ -58,7 +58,7 @@ The XAP path uses the Windows Phone 8.1 SDK and 32-bit MSBuild 14, targets `Rele
 ```mermaid
 flowchart LR
     A[Git repo] --> B[Recon]
-    B -->|recon.json + Test-Recon.ps1| C{Verdict}
+    B -->|recon.json + Test-Recon.ps1<br/>+ license gate| C{Verdict}
     C -->|port-xap| D[Scaffold]
     C -->|blocked-uwp / blocked-phase / not-a-fit| X[Blocked COVERAGE.md, stop]
     D --> E[Port portNow behaviors]
@@ -69,7 +69,7 @@ flowchart LR
     I -->|device-check skill| J[COVERAGE.md<br/>works, device evidence]
 ```
 
-1. **Recon** the source repository and write `recon.json`. `tools/Test-Recon.ps1` validates it and gives a verdict.
+1. **Recon** the source repository and write `recon.json`. `tools/Test-Recon.ps1` validates it and gives a verdict. The license is checked first: `tools/Test-License.ps1` proves the declared license against the repo's license file (see [License gate](#license-gate)).
 2. **Scaffold** a conversion only when the verdict is `port-xap` (`tools/New-Conversion.ps1`).
 3. **Port** only the behaviors named in `portNow`.
 4. **Build** with the conversion's `build.ps1` (32-bit MSBuild 14).
@@ -151,9 +151,9 @@ git -C sources\app rev-parse HEAD                # the commit goes into recon.js
 # Only for verdict "port-xap":
 .\tools\New-Conversion.ps1 -ReconPath recon.json
 
-cd conversions\app
+cd ..\restoria-conversions\app
 .\build.ps1
-..\..\tools\Test-Coverage.ps1 -Path COVERAGE.md
+..\..\restoria\tools\Test-Coverage.ps1 -Path COVERAGE.md
 ```
 
 ### `recon.json`
@@ -168,7 +168,21 @@ cd conversions\app
 | `notNow` | Behaviors left out |
 | `target` | `silverlight-xap`, `uwp`, `phase-N`, or `none` |
 | `phase` | Only with `blocked-phase`, 2 to 6 |
+| `license` | `{ spdx, file, class, confirmed }`, see [License gate](#license-gate) |
 | `inspected` | Files that were read |
+
+### License gate
+
+A conversion is a modified copy of the source, published as a standalone repo with its XAP. The source's license must allow that.
+
+| `class` | Licenses | Result |
+| --- | --- | --- |
+| `permissive` | MIT, Apache-2.0, BSD-2/3-Clause, ISC, 0BSD, Zlib, Unlicense, CC0-1.0 | Allowed. The upstream `LICENSE` is copied into the conversion |
+| `copyleft` | MPL-2.0, LGPL, GPL, AGPL | Allowed only after the user agrees to publish the conversion with source under the same license (`confirmed: true`) |
+| `blocked` | No license file (`NONE`), proprietary, `-NC` or `-ND`, or a Commons Clause style restriction | Verdict must be `not-a-fit` |
+| `unreviewed` | Any other license | Verdict must be `not-a-fit` until the user reviews it |
+
+`Test-Recon.ps1` enforces the policy. `Test-License.ps1 -ReconPath recon.json` proves the claim: the clone is at the recon commit, the declared file exists and reads as the declared SPDX license, and no other license file or restriction text is present. `New-Conversion.ps1` runs it and refuses to scaffold on failure. `COVERAGE.md` records `License: <spdx> <class>`. Dual licenses and bundled assets under other terms need the user's review. This is a policy check, not legal advice.
 
 ### Verdicts
 
@@ -372,9 +386,10 @@ For the `mtp` method, set the USB connection to file transfer so the phone shows
 | --- | --- |
 | `Test-Harness.ps1` | Builds the fixture and runs the harness checks. Prints `harness-ok` |
 | `Test-Toolchain.ps1` | Reports which toolchains are ready (`msbuild14`, `wp81`, `appdeploy`, `uwp`) |
-| `Test-Recon.ps1` | Validates `recon.json` and prints the verdict |
+| `Test-Recon.ps1` | Validates `recon.json`, including the license policy, and prints the verdict |
+| `Test-License.ps1` | Proves `recon.json`'s `license` claim against the license file in `sources/<slug>` |
 | `Test-Coverage.ps1` | Validates a `COVERAGE.md` |
-| `New-Conversion.ps1` | Validates the recon, then scaffolds `conversions/<slug>/` |
+| `New-Conversion.ps1` | Validates the recon, then scaffolds `..\restoria-conversions\<slug>\` and runs `git init` there |
 | `Build-Xap.ps1` | Builds a XAP with 32-bit MSBuild 14, `Release|ARM`. Defaults to the shell fixture |
 | `wdb.ps1`, `Wdb.psm1` | The [Windows Debug Bridge](#wdb-the-windows-debug-bridge) |
 | `Deploy-Xap.ps1` | Wrapper over `wdb install` |
@@ -390,7 +405,8 @@ For the `mtp` method, set the USB connection to file transfer so the phone shows
 | `bridge/silverlight/` | The only library converted apps call |
 | `shell/Restoria.Shell/` | Fixture that proves the toolchain |
 | `sources/<slug>/` | Clone of the app being converted (git-ignored) |
-| `conversions/<slug>/` | Standalone converted app (git-ignored) |
+| `..\restoria-conversions\<slug>\` | Standalone converted app, outside this repo, its own git repository |
+| `CANDIDATES.md` | Reference list of simple Android apps queued for conversion |
 | `tools/` | PowerShell scripts for build, deploy, `wdb`, and checks |
 | `tools/fixtures/` | Sample recon, coverage, and `wdb` data for the offline tests |
 | `.cursor/rules/` | Rules the agent follows |

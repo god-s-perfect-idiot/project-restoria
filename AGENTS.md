@@ -6,7 +6,7 @@ Agents convert open-source Android, Kotlin, Java, and Capacitor apps into a Wind
 
 Read `ROADMAP.md` and do only the current phase.
 
-1. Recon the source. Write `recon.json`. Run `tools/Test-Recon.ps1`.
+1. Recon the source. Check its license allows the port (`license` block in `recon.json`). Write `recon.json`. Run `tools/Test-Recon.ps1` and `tools/Test-License.ps1`. A repo with no license, or a non-commercial, no-derivatives, or unreviewed one, is `not-a-fit`. Copyleft needs the user's yes.
 2. Scaffold only when the verdict is `port-xap`.
 3. Change only the behaviors named in `portNow`.
 4. Build with the conversion's `build.ps1` (32-bit MSBuild 14).
@@ -38,7 +38,8 @@ A behavior is `works` only after a person confirms it on a phone. Build success 
 | `bridge/silverlight/` | The only library converted apps call |
 | `shell/Restoria.Shell/` | Fixture that proves the toolchain |
 | `sources/<slug>/` | Clone of the app being converted |
-| `conversions/<slug>/` | Standalone app the user can put on GitHub |
+| `..\restoria-conversions\<slug>\` | Standalone app, outside this repo, its own git repository (`RESTORIA_CONVERSIONS` overrides the parent) |
+| `CANDIDATES.md` | Reference list of simple Android apps queued for conversion |
 | `.cursor/skills/convert-app/` | The conversion skill |
 | `.cursor/skills/device-check/` | The phone-result skill |
 | `tools/wdb.ps1`, `tools/Wdb.psm1` | Device detection and deploy (adb-style CLI and module) |

@@ -48,7 +48,10 @@ $slug = [string]$recon.slug
 $ident = Get-Identifier $slug
 $display = Xml-Escape ([string]$recon.displayName)
 if (-not $OutDir) {
-    $OutDir = Join-Path $root "conversions\$slug"
+    # Conversions live outside this repo, each as its own git repository.
+    $outRoot = $env:RESTORIA_CONVERSIONS
+    if (-not $outRoot) { $outRoot = Join-Path (Split-Path $root -Parent) "restoria-conversions" }
+    $OutDir = Join-Path $outRoot $slug
 }
 if (Test-Path $OutDir) {
     [Console]::Error.WriteLine("Refusing to overwrite $OutDir")
@@ -170,6 +173,12 @@ License: $($recon.license.spdx), as the upstream project. See LICENSE. $licenseN
 Build with build.ps1 in this folder. The package is written to dist. What was converted is recorded in COVERAGE.md.
 "@
 [System.IO.File]::WriteAllText((Join-Path $OutDir "README.md"), $readme.Trim() + "`r`n")
+
+[System.IO.File]::WriteAllText((Join-Path $OutDir ".gitignore"), "Bin/`r`nobj/`r`n")
+if (Get-Command git -ErrorAction SilentlyContinue) {
+    # An independent repository, so the folder can be pushed to GitHub on its own. No commit is made.
+    git -C $OutDir init --quiet
+}
 
 & (Join-Path $PSScriptRoot "Test-Coverage.ps1") -Path (Join-Path $OutDir "COVERAGE.md")
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

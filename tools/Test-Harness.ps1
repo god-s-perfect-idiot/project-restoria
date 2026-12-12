@@ -59,6 +59,8 @@ $required = @(
     ".cursor\rules\build-loop.mdc",
     ".cursor\rules\coverage.mdc",
     ".cursor\rules\device-access.mdc",
+    "tools\License.psm1",
+    "tools\Test-License.ps1",
     "tools\Wdb.psm1",
     "tools\wdb.ps1",
     "tools\Test-Wdb.ps1"
@@ -79,6 +81,20 @@ Run-Ok (Join-Path $PSScriptRoot "Test-Recon.ps1") @{ Path = (Join-Path $fx "reco
 Run-Ok (Join-Path $PSScriptRoot "Test-Recon.ps1") @{ Path = (Join-Path $fx "recon-phase.json") }
 Run-Fail (Join-Path $PSScriptRoot "Test-Recon.ps1") @{ Path = (Join-Path $fx "recon-bad.json") }
 
+# License gate: policy (Test-Recon) and proof against the source's license file (Test-License).
+$recon = Join-Path $PSScriptRoot "Test-Recon.ps1"
+$lic = Join-Path $PSScriptRoot "Test-License.ps1"
+Run-Ok $recon @{ Path = (Join-Path $fx "recon-license-gpl-ok.json") }
+Run-Ok $recon @{ Path = (Join-Path $fx "recon-license-none-blocked.json") }
+Run-Fail $recon @{ Path = (Join-Path $fx "recon-license-gpl.json") }
+Run-Fail $recon @{ Path = (Join-Path $fx "recon-license-none.json") }
+Run-Ok $lic @{ ReconPath = (Join-Path $fx "recon-license-mit.json"); SourceDir = (Join-Path $fx "license\mit") }
+Run-Fail $lic @{ ReconPath = (Join-Path $fx "recon-license-mit.json"); SourceDir = (Join-Path $fx "license\commons") }
+Run-Fail $lic @{ ReconPath = (Join-Path $fx "recon-license-mit.json"); SourceDir = (Join-Path $fx "license\bare") }
+Run-Fail $lic @{ ReconPath = (Join-Path $fx "recon-license-apache.json"); SourceDir = (Join-Path $fx "license\mit") }
+Run-Fail $lic @{ ReconPath = (Join-Path $fx "recon-license-none-blocked.json"); SourceDir = (Join-Path $fx "license\mit") }
+Run-Ok $lic @{ ReconPath = (Join-Path $fx "recon-license-none-blocked.json"); SourceDir = (Join-Path $fx "license\bare") }
+
 Run-Ok (Join-Path $PSScriptRoot "Test-Coverage.ps1") @{ Path = (Join-Path $fx "coverage-ok.md") }
 Run-Ok (Join-Path $PSScriptRoot "Test-Coverage.ps1") @{ Path = (Join-Path $fx "coverage-blocked.md") }
 Run-Fail (Join-Path $PSScriptRoot "Test-Coverage.ps1") @{ Path = (Join-Path $fx "coverage-bad.md") }
@@ -93,7 +109,7 @@ if (!(Test-Path $shellXap)) { Fail "shell XAP missing" }
 Assert-Xap $shellXap "Restoria.Shell.dll"
 
 $out = Join-Path $env:TEMP ("restoria-harness-" + [guid]::NewGuid().ToString("N"))
-& (Join-Path $PSScriptRoot "New-Conversion.ps1") -ReconPath (Join-Path $fx "recon-ok.json") -OutDir $out
+& (Join-Path $PSScriptRoot "New-Conversion.ps1") -ReconPath (Join-Path $fx "recon-ok.json") -OutDir $out -Fixture
 if ($LASTEXITCODE -ne 0) { Fail "scaffold failed" }
 & (Join-Path $out "build.ps1")
 if ($LASTEXITCODE -ne 0) { Fail "scaffold build failed: $out" }

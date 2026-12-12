@@ -11,6 +11,7 @@ Statuses: `works`, `partial`, `unsupported`, `untested`.
 - `works` needs `device:` evidence and `Device: verified ...`. Only the user's phone report gives that.
 - `partial` evidence starts with `build:` or `device:`. A passing build is `partial`.
 - A non-`port-xap` verdict has `Package: none` and no `works` or `partial` rows.
+- The header has `License: <spdx> <permissive|copyleft|blocked|unreviewed>`, copied from `recon.json`. A `port-xap` file cannot be `blocked` or `unreviewed`.
 - Run `tools/Test-Coverage.ps1 -Path <file>` after every edit.
 
 ```text
